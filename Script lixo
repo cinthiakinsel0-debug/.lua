@@ -1,0 +1,178 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Serviços / Remotes
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+
+local RebirthEvent = ReplicatedStorage.rEvents.rebirthRemote
+local MuscleEvent = LocalPlayer.muscleEvent
+local CrystalEvent = ReplicatedStorage.rEvents.openCrystalRemote
+local FortuneEvent = ReplicatedStorage.rEvents.openFortuneWheelRemote
+
+-- Variáveis
+local RebirthLoop = false
+local RepLoop = false
+local JungleRepLoop = false
+local PunchLoop = false
+local CrystalLoop = false
+local FortuneLoop = false
+
+-- Janela
+local Window = Rayfield:CreateWindow({
+   Name = "Muscle Script",
+   LoadingTitle = "Muscle Script",
+   LoadingSubtitle = "by Grok",
+   Theme = "Default",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   KeySystem = false,
+})
+
+-- ==================== TAB MAIN ====================
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+MainTab:CreateSection("Farm")
+
+MainTab:CreateToggle({
+   Name = "Auto Rep",
+   CurrentValue = false,
+   Flag = "AutoRep",
+   Callback = function(Value)
+      RepLoop = Value
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Auto Rebirth (500)",
+   CurrentValue = false,
+   Flag = "AutoRebirth",
+   Callback = function(Value)
+      RebirthLoop = Value
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Jungle Bench Rep",
+   CurrentValue = false,
+   Flag = "JungleRep",
+   Callback = function(Value)
+      JungleRepLoop = Value
+   end,
+})
+
+-- ==================== TAB EXTRAS ====================
+local ExtrasTab = Window:CreateTab("Extras", 4483362458)
+
+ExtrasTab:CreateSection("Extras")
+
+ExtrasTab:CreateToggle({
+   Name = "Fast Punch",
+   CurrentValue = false,
+   Flag = "FastPunch",
+   Callback = function(Value)
+      PunchLoop = Value
+   end,
+})
+
+ExtrasTab:CreateToggle({
+   Name = "Auto Hatch",
+   CurrentValue = false,
+   Flag = "AutoHatch",
+   Callback = function(Value)
+      CrystalLoop = Value
+   end,
+})
+
+ExtrasTab:CreateToggle({
+   Name = "Fortune Wheel",
+   CurrentValue = false,
+   Flag = "FortuneWheel",
+   Callback = function(Value)
+      FortuneLoop = Value
+   end,
+})
+
+-- ==================== LOOPS (com fire spam) ====================
+
+-- Rebirth
+task.spawn(function()
+	while true do
+		if RebirthLoop then
+			pcall(function()
+				RebirthEvent:InvokeServer("massRebirthRequest", 500)
+			end)
+		end
+		task.wait()
+	end
+end)
+
+-- Auto Rep (spam)
+task.spawn(function()
+	while true do
+		if RepLoop then
+			for i = 1, 25 do
+				pcall(function()
+					MuscleEvent:FireServer("rep")
+				end)
+			end
+		end
+		task.wait()
+	end
+end)
+
+-- Jungle Bench Rep (spam)
+task.spawn(function()
+	while true do
+		if JungleRepLoop then
+			for i = 1, 25 do
+				pcall(function()
+					MuscleEvent:FireServer("rep", workspace.machinesFolder["Jungle Bench"].interactSeat)
+				end)
+			end
+		end
+		task.wait()
+	end
+end)
+
+-- Fast Punch (spam)
+task.spawn(function()
+	while true do
+		if PunchLoop then
+			for i = 1, 15 do
+				pcall(function()
+					MuscleEvent:FireServer("punch", "rightHand")
+					MuscleEvent:FireServer("punch", "leftHand")
+				end)
+			end
+		end
+		task.wait()
+	end
+end)
+
+-- Auto Hatch
+task.spawn(function()
+	while true do
+		if CrystalLoop then
+			pcall(function()
+				CrystalEvent:InvokeServer("openCrystal", "Secret Void Crystal")
+			end)
+		end
+		task.wait(0.05)
+	end
+end)
+
+-- Fortune Wheel (spam)
+task.spawn(function()
+	while true do
+		if FortuneLoop then
+			for i = 1, 20 do
+				pcall(function()
+					FortuneEvent:InvokeServer("openFortuneWheel", ReplicatedStorage.fortuneWheelChances["Fortune Wheel"])
+				end)
+			end
+		end
+		task.wait()
+	end
+end)
